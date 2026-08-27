@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bridge Drawing JSON Extractor - Interactive Workspace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Segoe+UI:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- App Header -->
+    <header class="app-header">
+        <div class="header-left">
+            <div class="logo-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="3" y1="9" x2="21" y2="9"></line>
+                    <line x1="9" y1="21" x2="9" y2="9"></line>
+                    <path d="M14 14l3 3m0-3l-3 3"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="app-title">Civil Bridge Drawing Extractor</h1>
+                <p class="app-subtitle">Interactive Section Selection & AI Vision JSON Parser</p>
+            </div>
+        </div>
+
+        <div class="header-center">
+            <!-- Mode Selector -->
+            <div class="mode-selector">
+                <label class="mode-label">Mode:</label>
+                <div class="mode-pill-group">
+                    <button class="mode-btn active" data-mode="existing" title="Extract Existing Structure Details (Grey)">
+                        <span class="dot dot-grey"></span> Existing
+                    </button>
+                    <button class="mode-btn" data-mode="proposed" title="Extract Proposed Structure Details (Red)">
+                        <span class="dot dot-red"></span> Proposed
+                    </button>
+                    <button class="mode-btn" data-mode="depreciating" title="Extract Depreciating Structure Details (Green)">
+                        <span class="dot dot-green"></span> Depreciating
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <!-- Day / Night Mode Toggle Icon Button -->
+            <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Day / Night Mode (Light / Dark)">
+                <span class="theme-icon sun-icon" title="Switch to Light Mode">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </span>
+                <span class="theme-icon moon-icon" title="Switch to Dark Mode">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </span>
+                <span class="theme-label" id="themeLabel">Night</span>
+            </button>
+
+            <!-- Upload PDF/Image Trigger -->
+            <input type="file" id="pdfFileInput" accept="application/pdf,image/png,image/jpeg,image/jpg,image/webp,image/bmp,image/tiff" style="display: none;">
+            <button class="btn btn-primary" id="uploadBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>Upload Drawing (PDF / Image)</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-layout">
+        <!-- Left Section: Interactive Drawing Canvas Viewer -->
+        <section class="canvas-panel">
+            <!-- Toolbar -->
+            <div class="canvas-toolbar">
+                <div class="toolbar-group">
+                    <button class="tool-btn" id="panToolBtn" title="Pan / Navigate Canvas">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="5 9 2 12 5 15"></polyline>
+                            <polyline points="9 5 12 2 15 5"></polyline>
+                            <polyline points="15 19 12 22 9 19"></polyline>
+                            <polyline points="19 9 22 12 19 15"></polyline>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <line x1="12" y1="2" x2="12" y2="22"></line>
+                        </svg>
+                        <span>Pan</span>
+                    </button>
+                    <button class="tool-btn active" id="drawBoxToolBtn" title="Draw Custom Bounding Box (Click & Drag)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"></rect>
+                        </svg>
+                        <span>Custom Box Tool</span>
+                    </button>
+                    <button class="tool-btn" id="toggleDetectedBoxesBtn" title="Toggle Auto-detected Section Overlays">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        <span>Detected Overlays</span>
+                    </button>
+                </div>
+
+                <!-- Page Navigation -->
+                <div class="toolbar-group page-controls" id="pageControls" style="display: none;">
+                    <button class="tool-btn" id="prevPageBtn" title="Previous Page">◀</button>
+                    <span class="page-indicator" id="pageIndicator">Page 1 / 1</span>
+                    <button class="tool-btn" id="nextPageBtn" title="Next Page">▶</button>
+                </div>
+
+                <!-- Zoom Controls -->
+                <div class="toolbar-group">
+                    <button class="tool-btn" id="zoomOutBtn" title="Zoom Out">-</button>
+                    <span class="zoom-level-text" id="zoomLevelText">100%</span>
+                    <button class="tool-btn" id="zoomInBtn" title="Zoom In">+</button>
+                    <button class="tool-btn" id="zoomResetBtn" title="Fit to Screen">Fit</button>
+                </div>
+            </div>
+
+            <!-- Canvas Viewport -->
+            <div class="canvas-viewport" id="canvasViewport">
+                <!-- Initial Empty State Placeholder -->
+                <div class="empty-canvas-state" id="emptyState">
+                    <div class="empty-icon">
+                        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                    </div>
+                    <h2>No Bridge Drawing Loaded</h2>
+                    <p>Upload a civil / structural PDF or Image drawing (PNG, JPG, WEBP, etc.) or drag and drop it here to start real-time section extraction.</p>
+                    <button class="btn btn-primary" onclick="document.getElementById('pdfFileInput').click()">
+                        Select PDF or Image Drawing
+                    </button>
+                </div>
+
+                <!-- Interactive Drawing Surface -->
+                <div class="drawing-container" id="drawingContainer" style="display: none;">
+                    <img id="drawingImage" alt="Bridge Drawing" draggable="false">
+                    <!-- Overlay Canvas for Auto-Detected and Custom Bounding Boxes -->
+                    <div id="boundingOverlay" class="bounding-overlay"></div>
+                </div>
+
+                <!-- Floating Selection Action Bar -->
+                <div class="floating-action-bar" id="floatingActionBar" style="display: none;">
+                    <div class="selection-info">
+                        <span class="selection-title" id="selectedSectionTitle">Selected Section</span>
+                        <span class="selection-coords" id="selectedSectionCoords">[0, 0, 0, 0]</span>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-sm btn-secondary" id="clearSelectionBtn">Clear</button>
+                        <button class="btn btn-sm btn-accent" id="extractSelectionBtn">
+                            <span class="btn-spinner" id="extractSpinner" style="display: none;"></span>
+                            <span id="extractBtnText">⚡ Extract This Section</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Section: Candidate Sections & Real-Time Excel Spreadsheet View -->
+        <aside class="sidebar-panel">
+            <div class="sidebar-tabs">
+                <button class="tab-btn active" data-tab="sectionsTab">
+                    Sections (<span id="sectionCountBadge">0</span>)
+                </button>
+                <button class="tab-btn" data-tab="jsonTab">
+                    📊 Excel Sheet
+                </button>
+                <button class="tab-btn" data-tab="metadataTab">
+                    Title Block
+                </button>
+            </div>
+
+            <!-- Tab 1: Candidate Sections List -->
+            <div class="tab-content active" id="sectionsTab">
+                <div class="section-list-header">
+                    <div>
+                        <h3>Candidate & Custom Sections</h3>
+                        <p class="text-muted">Select single or multiple sections to extract together.</p>
+                    </div>
+                </div>
+
+                <!-- Multi-Section Selection Control Bar -->
+                <div class="multi-select-toolbar" id="multiSelectToolbar">
+                    <label class="select-all-label">
+                        <input type="checkbox" id="selectAllSectionsCheckbox">
+                        <span id="selectAllText">Select All</span>
+                    </label>
+                    <div class="multi-select-actions">
+                        <button class="btn btn-xs btn-accent" id="extractSelectedBtn" style="display: none;" title="Extract all checked sections concurrently">
+                            ⚡ Extract Selected (<span id="selectedCountBadge">0</span>)
+                        </button>
+                        <button class="btn btn-xs btn-outline" id="extractAllSectionsBtn" title="Extract all candidate sections concurrently">
+                            ⚡ Extract All
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sections-list" id="sectionsList">
+                    <div class="empty-sections-msg">Upload a PDF or Image to view detected regions.</div>
+                </div>
+            </div>     </div>
+
+            <!-- Tab 2: Excel-Like Spreadsheet Visualization -->
+            <div class="tab-content" id="jsonTab">
+                <!-- Excel Ribbon Toolbar -->
+                <div class="excel-ribbon-bar">
+                    <div class="excel-header-left">
+                        <div class="excel-brand-badge">
+                            <span class="excel-icon">XLS</span>
+                            <h3 id="currentJsonTitle">Extracted Bridge Sheet</h3>
+                        </div>
+                        <span class="excel-status-badge" id="jsonStatusChip">Ready</span>
+                    </div>
+                    <div class="excel-header-actions">
+                        <button class="excel-action-btn excel-btn-accent" id="excelExtractAllBtn" title="Extract all sections into this sheet">
+                            ⚡ Extract All
+                        </button>
+                        <button class="excel-action-btn excel-btn-green" id="exportCsvBtn" title="Download Styled 3-Column Excel Workbook (.xlsx)">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <span>Export Excel</span>
+                        </button>
+                        <button class="excel-action-btn" id="copyJsonBtn" title="Copy Excel Table to Clipboard">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <span>Copy</span>
+                        </button>
+                        <button class="excel-action-btn" id="toggleRawJsonBtn" title="Toggle Raw JSON View">
+                            <span>{ } JSON</span>
+                        </button>
+                        <button class="excel-action-btn excel-btn-primary" id="exportMergedBtn" title="Download Complete Combined JSON">
+                            <span>Export All</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Excel Formula & Search Bar -->
+                <div class="excel-formula-bar">
+                    <div class="excel-name-box" id="excelNameBox" title="Active Cell Coordinate">A1</div>
+                    <div class="excel-fx-icon" title="Formula / Value Indicator">fx</div>
+                    <div class="excel-formula-input-wrapper">
+                        <input type="text" class="excel-formula-input" id="excelFormulaInput" placeholder="Select cell or search parameters..." spellcheck="false">
+                    </div>
+                </div>
+
+                <!-- Excel Spreadsheet Grid -->
+                <div class="excel-sheet-viewport">
+                    <div class="excel-table-wrapper" id="excelTableWrapper">
+                        <table class="excel-grid-table" id="excelGridTable">
+                            <thead>
+                                <tr class="excel-col-headers">
+                                    <th class="excel-corner-cell">◢</th>
+                                    <th class="excel-col-header" data-col="A" style="width: 45%;"><span class="col-letter">A</span><span class="col-title">Parameter / Section</span></th>
+                                    <th class="excel-col-header" data-col="B" style="width: 27%;"><span class="col-letter">B</span><span class="col-title">Existing Bridge Details</span></th>
+                                    <th class="excel-col-header" data-col="C" style="width: 28%;"><span class="col-letter">C</span><span class="col-title">Propose Bridge Detail</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="excelGridBody">
+                                <tr>
+                                    <td class="excel-row-num">1</td>
+                                    <td colspan="4" class="excel-empty-cell">
+                                        <div class="excel-empty-state">
+                                            <span class="excel-empty-icon">📊</span>
+                                            <p>No section extracted yet. Select a section on the drawing and click <strong>Extract</strong> to populate this sheet.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Excel Sheet Footer / Status Bar -->
+                <div class="excel-sheet-statusbar">
+                    <div class="excel-sheet-tabs">
+                        <div class="excel-sheet-tab active">
+                            <span class="sheet-tab-icon">📄</span>
+                            <span class="sheet-tab-name" id="excelSheetTabName">Sheet1: Active</span>
+                        </div>
+                    </div>
+                    <div class="excel-status-metrics">
+                        <span class="excel-metric" id="excelRowCount">Rows: 0</span>
+                        <span class="excel-metric" id="excelActiveMode">Mode: Existing</span>
+                        <span class="excel-metric">100%</span>
+                    </div>
+                </div>
+
+                <!-- Collapsible Raw JSON Container -->
+                <div class="raw-json-panel" id="rawJsonPanel" style="display: none;">
+                    <div class="raw-json-header">
+                        <h4>Raw JSON Payload</h4>
+                        <button class="btn btn-xs btn-secondary" id="closeRawJsonBtn">Close</button>
+                    </div>
+                    <pre class="json-code" id="jsonCodeOutput">// Raw extracted JSON payload...</pre>
+                </div>
+            </div>
+
+            <!-- Tab 3: Title Block Metadata -->
+            <div class="tab-content" id="metadataTab">
+                <div class="section-list-header">
+                    <h3>Title Block Identification</h3>
+                    <p class="text-muted">General bridge metadata detected from the drawing header/footer.</p>
+                </div>
+                <div class="metadata-card" id="metadataCard">
+                    <div class="metadata-row">
+                        <span class="meta-label">Bridge No:</span>
+                        <span class="meta-val" id="metaBridgeNo">-</span>
+                    </div>
+                    <div class="metadata-row">
+                        <span class="meta-label">RDSO / Drg No:</span>
+                        <span class="meta-val" id="metaRdsoNo">-</span>
+                    </div>
+                    <div class="metadata-row">
+                        <span class="meta-label">Bridge Type:</span>
+                        <span class="meta-val" id="metaBridgeType">-</span>
+                    </div>
+                    <div class="metadata-row">
+                        <span class="meta-label">Cells / Span:</span>
+                        <span class="meta-val" id="metaCellsSpan">-</span>
+                    </div>
+                    <div class="metadata-row">
+                        <span class="meta-label">Span Size:</span>
+                        <span class="meta-val" id="metaSpanSize">-</span>
+                    </div>
+                    <div class="metadata-row">
+                        <span class="meta-label">Box Height:</span>
+                        <span class="meta-val" id="metaBoxHeight">-</span>
+                    </div>
+                    <div class="metadata-row">
+                        <span class="meta-label">Color Coding:</span>
+                        <span class="meta-val" id="metaColor">grey</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Loading Modal -->
+    <div class="modal-overlay" id="loadingModal" style="display: none;">
+        <div class="loading-card">
+            <div class="spinner-large"></div>
+            <h3 id="loadingTitle">Processing Drawing...</h3>
+            <p id="loadingMessage">Rendering high-resolution CAD pages & detecting drawing components...</p>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

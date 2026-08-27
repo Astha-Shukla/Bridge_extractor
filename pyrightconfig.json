@@ -1,0 +1,29 @@
+{
+  "include": [
+    "main.py",
+    "services",
+    "prompts",
+    "models"
+  ],
+  "exclude": [
+    "venv",
+    ".venv",
+    "**/venv/**",
+    "**/.venv/**",
+    "outputs",
+    "uploads"
+  ],
+  "ignore": [
+    "venv",
+    ".venv",
+    "**/venv/**",
+    "**/.venv/**"
+  ],
+  "typeCheckingMode": "off",
+  "reportMissingImports": false,
+  "reportMissingTypeStubs": false,
+  "reportGeneralTypeIssues": false,
+  "reportOptionalMemberAccess": false,
+  "reportOptionalSubscript": false,
+  "reportPrivateImportUsage": false
+}
